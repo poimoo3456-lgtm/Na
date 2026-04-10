@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Slip Ultimate</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+<style>
+body {
+  font-family: 'Kanit', sans-serif;
+  background: #eef1f4;
+  padding: 20px;
+}
+
+.container {
+  max-width: 400px;
+  margin: auto;
+}
+
+input, button {
+  width: 100%;
+  padding: 10px;
+  margin: 6px 0;
+  border-radius: 12px;
+  border: 1px solid #ccc;
+}
+
+button {
+  background: #00a86b;
+  color: white;
+  font-weight: 600;
+}
+
+#slip {
+  width: 360px;
+  background: #fff;
+  border-radius: 18px;
+  padding: 20px;
+  margin-top: 20px;
+  position: relative;
+}
+
+/* watermark */
+.watermark {
+  position: absolute;
+  top: 40%;
+  left: 5%;
+  font-size: 60px;
+  color: rgba(0,0,0,0.05);
+  transform: rotate(-25deg);
+}
+
+/* icon circle */
+.icon {
+  width: 50px;
+  height: 50px;
+  background: #00a86b;
+  border-radius: 50%;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+.header {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.time {
+  color: #777;
+  font-size: 13px;
+}
+
+.section {
+  margin-top: 15px;
+}
+
+.label {
+  font-size: 13px;
+  color: #666;
+}
+
+.value {
+  font-size: 15px;
+}
+
+.amount {
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.line {
+  border-top: 1px solid #eee;
+  margin: 12px 0;
+}
+
+.qr {
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h3>Slip Ultimate</h3>
+
+<input id="sender" placeholder="ชื่อผู้โอน">
+<input id="senderAcc" placeholder="เลขบัญชีผู้โอน">
+<input id="receiver" placeholder="ชื่อผู้รับ">
+<input id="receiverAcc" placeholder="เลขบัญชีผู้รับ">
+<input id="amount" placeholder="จำนวนเงิน">
+
+<button onclick="generate()">สร้าง</button>
+<button onclick="download()">ดาวน์โหลด</button>
+
+<div id="slip">
+  <div class="watermark"></div>
+
+  <div class="icon">✔</div>
+
+  <div class="header">โอนเงินสำเร็จ</div>
+  <div class="time" id="out_datetime"></div>
+
+  <div class="section">
+    <div class="label">ผู้โอน</div>
+    <div class="value" id="out_sender"></div>
+    <div class="time" id="out_senderAcc"></div>
+  </div>
+
+  <div class="section">
+    <div class="label">ผู้รับ</div>
+    <div class="value" id="out_receiver"></div>
+    <div class="time" id="out_receiverAcc"></div>
+  </div>
+
+  <div class="line"></div>
+
+  <div class="section">
+    <div class="label">จำนวนเงิน</div>
+    <div class="amount" id="out_amount"></div>
+  </div>
+
+  <div class="section">
+    ค่าธรรมเนียม: 0.00 บาท
+  </div>
+
+  <div class="section">
+    เลขรายการ: <span id="ref"></span>
+  </div>
+
+  <div class="line"></div>
+
+  <div class="qr">
+    <canvas id="qrcode"></canvas>
+    <div class="time">QR DEMO</div>
+  </div>
+
+</div>
+</div>
+
+<script>
+function formatMoney(num) {
+  return Number(num).toLocaleString('th-TH', { minimumFractionDigits: 2 }) + ' บาท';
+}
+
+function genRef() {
+  return 'TX' + Math.floor(Math.random()*1000000000);
+}
+
+function genTime() {
+  let d = new Date();
+  return d.toLocaleString('th-TH');
+}
+
+function generate() {
+  out_sender.innerText = sender.value;
+  out_senderAcc.innerText = senderAcc.value;
+  out_receiver.innerText = receiver.value;
+  out_receiverAcc.innerText = receiverAcc.value;
+  out_amount.innerText = formatMoney(amount.value);
+
+  out_datetime.innerText = genTime();
+  ref.innerText = genRef();
+
+  QRCode.toCanvas(qrcode, sender.value + "|" + receiver.value + "|" + amount.value);
+}
+
+function download() {
+  html2canvas(slip, { scale: 3 }).then(canvas => {
+    let link = document.createElement("a");
+    link.download = "slip-ultimate.png";
+    link.href = canvas.toDataURL();
+    link.click();
+  });
+}
+</script>
+
+</body>
+</html>
